@@ -10,7 +10,7 @@ import '../styles/site.css';
 
 // Page frame shared by the dashboard and category pages: sidebar, header,
 // footer and the event details panel.
-function Layout({ saved, onSearch, children }) {
+function Layout({ saved, onSearch, loc, children }) {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSection, setDrawerSection] = useState(null);
@@ -52,7 +52,7 @@ function Layout({ saved, onSearch, children }) {
         />
 
         <div className="dash-main">
-          <SiteHeader user={saved.user} onSearch={onSearch} onAvatarClick={() => openDrawer('saved')} />
+          <SiteHeader user={saved.user} onSearch={onSearch} loc={loc} onAvatarClick={() => openDrawer('saved')} />
           {children}
         </div>
 

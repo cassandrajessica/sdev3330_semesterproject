@@ -3,7 +3,6 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import EventGrid from '../components/EventGrid.jsx';
 import PopularCarousel from '../components/PopularCarousel.jsx';
-import LocationPicker from '../components/LocationPicker.jsx';
 import { ArrowLeft, CloseIcon, CategoryIcon } from '../components/Icons.jsx';
 import useSavedEvents, { useSaveHandler } from '../hooks/useSavedEvents.js';
 import useUserLocation from '../hooks/useUserLocation.js';
@@ -34,7 +33,7 @@ function CategoryContent({ category }) {
   const gridParams = { ...baseParams, keyword: [category.params.keyword, keyword].filter(Boolean).join(' ') };
 
   return (
-    <Layout saved={saved} onSearch={setKeyword}>
+    <Layout saved={saved} onSearch={setKeyword} loc={loc}>
       {/* Category banner */}
       <section className="cat-hero" style={{ '--cat-color': category.color }}>
         <Link to="/dashboard#categories" className="cat-hero__back">
@@ -62,12 +61,7 @@ function CategoryContent({ category }) {
         saved={saved}
         onToggleSave={handleToggleSave}
         emptyText={`No ${category.label.toLowerCase()} events match these filters. Try another date or a wider area.`}
-        heading={
-          <div className="grid-heading">
-            <h2 className="dash-heading">All Events {loc.headingPlace}</h2>
-            <LocationPicker loc={loc} />
-          </div>
-        }
+        heading={<h2 className="dash-heading">All Events {loc.headingPlace}</h2>}
         activeChips={
           keyword && (
             <button type="button" className="chip chip--removable" onClick={() => setKeyword('')}>

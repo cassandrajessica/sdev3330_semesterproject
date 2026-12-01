@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SearchIcon } from './Icons.jsx';
+import LocationPicker from './LocationPicker.jsx';
 
 // Logo, search box and nav links shared by every browsing page.
-function SiteHeader({ user, onSearch, onAvatarClick, searchPlaceholder = 'Search events, artists, venues' }) {
+function SiteHeader({ user, onSearch, onAvatarClick, loc, searchPlaceholder = 'Search events, artists, venues' }) {
   const [text, setText] = useState('');
 
   function handleSubmit(e) {
@@ -19,6 +20,9 @@ function SiteHeader({ user, onSearch, onAvatarClick, searchPlaceholder = 'Search
         <SearchIcon width={18} height={18} />
         <input type="search" placeholder={searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} aria-label="Search events" />
       </form>
+
+      {/* Pages that browse events pass `loc` so the location can be set or changed from anywhere */}
+      {loc && <LocationPicker loc={loc} />}
 
       <nav className="dash-nav" aria-label="Main">
         <Link to="/dashboard#categories">Categories</Link>

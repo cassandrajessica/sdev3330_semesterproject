@@ -5,7 +5,6 @@ import Carousel from '../components/Carousel.jsx';
 import EventGrid from '../components/EventGrid.jsx';
 import PopularCarousel from '../components/PopularCarousel.jsx';
 import RecommendedCarousel from '../components/RecommendedCarousel.jsx';
-import LocationPicker from '../components/LocationPicker.jsx';
 import { ArrowRight, CloseIcon, CrosshairIcon, CategoryIcon } from '../components/Icons.jsx';
 import useFlags from '../hooks/useFlags.js';
 import usePreferences from '../hooks/usePreferences.js';
@@ -73,7 +72,7 @@ function Dashboard() {
   const showPrefsPrompt = onboardingOn && !prefs.loading && !prefs.preferences && !hidePrefsPrompt;
 
   return (
-    <Layout saved={saved} onSearch={handleSearch}>
+    <Layout saved={saved} onSearch={handleSearch} loc={loc}>
       {/* Hero */}
       <section className="dash-hero">
         <h1>Discover What&rsquo;s Happening In Your City</h1>
@@ -142,12 +141,7 @@ function Dashboard() {
         params={gridParams}
         saved={saved}
         onToggleSave={handleToggleSave}
-        heading={
-          <div className="grid-heading">
-            <h2 className="dash-heading">Events {loc.headingPlace}</h2>
-            <LocationPicker loc={loc} />
-          </div>
-        }
+        heading={<h2 className="dash-heading">Events {loc.headingPlace}</h2>}
         activeChips={
           (venue || keyword) && (
             <>

@@ -24,6 +24,29 @@ function saveLocation(location) {
   }
 }
 
+// Turns coordinates into a city and state code for the location pill, using
+// OpenStreetMap's Nominatim service. Only a rounded position (about 1 km) is sent.
+// Returns null when it can't tell, and the pill falls back to "Current location".
+async function lookupPlace(lat, lng) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&addressdetails=1&accept-language=en&lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const { address } = await res.json();
+    if (!address) return null;
+
+    const city = address.city || address.town || address.village || address.hamlet || address.municipality || address.county;
+    if (!city) return null;
+
+    // "US-TX" -> "TX"
+    const iso = address['ISO3166-2-lvl4'] || '';
+    const stateCode = iso.startsWith('US-') ? iso.slice(3) : '';
+    return { city, stateCode };
+  } catch {
+    return null;
+  }
+}
+
 // Plain-language messages for the browser's geolocation error codes.
 const GEO_ERRORS = {
   1: "Location access is blocked. Allow it in your browser's site settings, or enter a city instead.",
@@ -43,6 +66,16 @@ export default function useUserLocation() {
     setLocation({ ...next, chosen: true });
   }, []);
 
+  // Adds the city name to a saved geo location, as long as it is still the same position.
+  const applyPlace = useCallback((lat, lng, place) => {
+    setLocation((prev) => {
+      if (prev.mode !== 'geo' || prev.lat !== lat || prev.lng !== lng) return prev;
+      const next = { ...prev, city: place.city, stateCode: place.stateCode };
+      saveLocation(next);
+      return next;
+    });
+  }, []);
+
   const requestGeo = useCallback(() => {
     if (!navigator.geolocation) {
       setStatus('error');
@@ -56,12 +89,14 @@ export default function useUserLocation() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setStatus('idle');
-        update({
-          mode: 'geo',
-          // 4 decimal places is about 11 meters, plenty for finding events
-          lat: Number(position.coords.latitude.toFixed(4)),
-          lng: Number(position.coords.longitude.toFixed(4)),
-          radius: location.radius || 25,
+        // 4 decimal places is about 11 meters, plenty for finding events
+        const lat = Number(position.coords.latitude.toFixed(4));
+        const lng = Number(position.coords.longitude.toFixed(4));
+        update({ mode: 'geo', lat, lng, radius: location.radius || 25 });
+
+        // Look up the city name in the background; the pill updates when it arrives.
+        lookupPlace(lat, lng).then((place) => {
+          if (place) applyPlace(lat, lng, place);
         });
       },
       (err) => {
@@ -70,7 +105,7 @@ export default function useUserLocation() {
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
     );
-  }, [update, location.radius]);
+  }, [update, applyPlace, location.radius]);
 
   const setManual = useCallback(
     (city, stateCode) => {
@@ -110,7 +145,12 @@ export default function useUserLocation() {
     // Params for /api/events/search
     params: isGeo ? { lat: location.lat, lng: location.lng, radius: location.radius || 25 } : { city: location.city, stateCode: location.stateCode },
     // Short label for buttons, and the words that follow "Events" in headings
-    label: isGeo ? `Within ${location.radius || 25} mi` : [location.city, location.stateCode].filter(Boolean).join(', '),
+    // In geo mode the pill shows the city once it has been looked up, and "Current location" until then.
+    label: isGeo
+      ? location.city
+        ? [location.city, location.stateCode].filter(Boolean).join(', ')
+        : `Current location \u00b7 ${location.radius || 25} mi`
+      : [location.city, location.stateCode].filter(Boolean).join(', '),
     headingPlace: isGeo ? 'Near You' : `In ${location.city}`,
   };
 }

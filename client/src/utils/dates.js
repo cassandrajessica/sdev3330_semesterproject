@@ -56,7 +56,21 @@ function endOfDay(date) {
 }
 
 // Returns { startDateTime, endDateTime } for a date filter, or {} for "any".
-export function dateRangeFor(filter, now = new Date()) {
+// For the "custom" filter, `custom` holds { start, end } as "YYYY-MM-DD" strings.
+// Either one can be left empty; with neither, there is no date limit yet.
+export function dateRangeFor(filter, now = new Date(), custom = {}) {
+  if (filter === 'custom') {
+    const start = parseDateOnly(custom.start);
+    const end = parseDateOnly(custom.end);
+    if (!start && !end) return {};
+
+    // Never search before right now, even if the picked day is today.
+    const from = start && start > now ? start : now;
+    const range = { startDateTime: toTicketmasterTime(from) };
+    if (end) range.endDateTime = toTicketmasterTime(endOfDay(end));
+    return range;
+  }
+
   if (filter === 'today') {
     return { startDateTime: toTicketmasterTime(now), endDateTime: toTicketmasterTime(endOfDay(now)) };
   }

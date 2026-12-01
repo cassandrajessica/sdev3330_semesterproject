@@ -5,6 +5,7 @@
   --radius-md: 22px;
   --serif: 'Baskerville', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --card-bg: #f4efe9;
+  --header-h: 76px; /* height of the sticky header, used to pin the filter bar under it */
   min-height: 100vh;
   background: var(--white);
 }
@@ -33,7 +34,7 @@
 
 .dash-section {
   margin-top: 72px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .dash-section__head {
@@ -55,6 +56,70 @@
   font-weight: 500;
 }
 
+.dash-section__head--tight {
+  margin-bottom: 8px;
+}
+
+/* Date filters, pinned under the header while the events grid scrolls. It
+   stops sticking when the grid section ends. */
+.filter-bar {
+  position: sticky;
+  top: calc(var(--header-h) - 1px);
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 0 -40px 20px -24px;
+  padding: 12px 40px 12px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--linen);
+}
+
+/* Location picker lives in the header; its panel opens toward the left so it stays on screen. */
+.dash-header .loc-picker {
+  flex-shrink: 0;
+}
+
+.dash-header .loc-panel {
+  left: auto;
+  right: 0;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.date-range label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dark);
+}
+
+.date-range input[type='date'] {
+  padding: 6px 10px;
+  border: 1.5px solid var(--alabaster-grey);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: 0.82rem;
+  text-transform: none;
+  color: var(--text-dark);
+}
+
+.date-range input[type='date']:focus-visible {
+  outline: 2px solid var(--peach-glow);
+  outline-offset: 1px;
+}
+
 .dash-section__head--wrap {
   justify-content: flex-start;
   flex-wrap: wrap;
@@ -68,11 +133,18 @@
 }
 
 /* ---------- Header ---------- */
+/* The header stays at the top while scrolling. Negative margins and matching
+   padding let its white background span the full width of the page area. */
 .dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
   display: flex;
   align-items: center;
   gap: 32px;
-  margin-bottom: 20px;
+  margin: -20px -40px 8px -24px;
+  padding: 12px 40px 12px 24px;
+  background: var(--white);
 }
 
 .dash-logo {
@@ -554,7 +626,12 @@
 @media (max-width: 640px) {
   .dash { --rail: 0px; }
   .dash-main { padding: 16px 16px 64px; }
-  .dash-header { gap: 12px; flex-wrap: wrap; padding-left: 52px; }
+  /* On phones the header wraps and gets tall, so neither bar sticks there. */
+  .dash-header { position: static; margin: 0 0 20px; gap: 12px; flex-wrap: wrap; padding: 0 0 0 52px; }
+  .dash-header .loc-picker { order: 2; }
+  .dash-header .loc-panel { left: 0; right: auto; }
+  .filter-bar { position: static; margin: 0 0 20px; padding: 0; border-bottom: none; }
+  .dash-section { scroll-margin-top: 24px; }
   .dash-search { order: 3; flex: 1 1 100%; }
   .event-grid { grid-template-columns: 1fr; }
   .carousel-track { grid-auto-columns: 78%; }

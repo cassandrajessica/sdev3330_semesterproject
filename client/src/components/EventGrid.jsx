@@ -11,13 +11,22 @@ const DATE_FILTERS = [
   { id: 'today', label: 'Today' },
   { id: 'weekend', label: 'This weekend' },
   { id: 'month', label: 'Next 30 days' },
+  { id: 'custom', label: 'Pick dates' },
 ];
 
-// The "Events In City" grid: date filter chips, the event cards and Load More.
+// Today as "YYYY-MM-DD" in local time, for the date inputs' minimum.
+function todayString() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// The "Events In City" grid: a sticky bar with the date filters, the event
+// cards and Load More.
 // `params` holds the location plus any category, venue or keyword filters.
 function EventGrid({ id, sectionRef, heading, params, activeChips, saved, onToggleSave, emptyText }) {
   const openEvent = useEventPanel();
   const [dateFilter, setDateFilter] = useState('any');
+  const [range, setRange] = useState({ start: '', end: '' }); // used by the "Pick dates" filter
   const [grid, setGrid] = useState({ events: [], page: 0, totalPages: 0, loading: true, loadingMore: false, error: '' });
   const requestRef = useRef(0); // ignores responses from older searches
 
@@ -26,7 +35,7 @@ function EventGrid({ id, sectionRef, heading, params, activeChips, saved, onTogg
   const paramsKey = JSON.stringify(params);
 
   function buildParams(page) {
-    return { ...JSON.parse(paramsKey), ...dateRangeFor(dateFilter), sort: 'date,asc', size: PAGE_SIZE, page };
+    return { ...JSON.parse(paramsKey), ...dateRangeFor(dateFilter, new Date(), range), sort: 'date,asc', size: PAGE_SIZE, page };
   }
 
   // Fresh search whenever the filters change.
@@ -44,9 +53,9 @@ function EventGrid({ id, sectionRef, heading, params, activeChips, saved, onTogg
         if (requestId !== requestRef.current) return;
         setGrid({ events: [], page: 0, totalPages: 0, loading: false, loadingMore: false, error: err.message });
       });
-    // buildParams only reads paramsKey and dateFilter
+    // buildParams only reads paramsKey, dateFilter and range
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramsKey, dateFilter]);
+  }, [paramsKey, dateFilter, range.start, range.end]);
 
   async function loadMore() {
     const requestId = requestRef.current;
@@ -67,11 +76,18 @@ function EventGrid({ id, sectionRef, heading, params, activeChips, saved, onTogg
   }
 
   const hasMore = grid.page + 1 < grid.totalPages;
+  const today = todayString();
+
+  function changeStart(value) {
+    // If the new start is after the current end, clear the end.
+    setRange((r) => ({ start: value, end: r.end && value && r.end < value ? '' : r.end }));
+  }
 
   return (
     <section className="dash-section" id={id} ref={sectionRef}>
-      <div className="dash-section__head dash-section__head--wrap">
-        {heading}
+      <div className="dash-section__head dash-section__head--tight">{heading}</div>
+
+      <div className="filter-bar">
         <div className="chips" role="group" aria-label="Date filter">
           {DATE_FILTERS.map((d) => (
             <button
@@ -85,6 +101,24 @@ function EventGrid({ id, sectionRef, heading, params, activeChips, saved, onTogg
             </button>
           ))}
         </div>
+
+        {dateFilter === 'custom' && (
+          <div className="date-range" role="group" aria-label="Custom date range">
+            <label>
+              From
+              <input type="date" value={range.start} min={today} onChange={(e) => changeStart(e.target.value)} />
+            </label>
+            <label>
+              To
+              <input type="date" value={range.end} min={range.start || today} onChange={(e) => setRange((r) => ({ ...r, end: e.target.value }))} />
+            </label>
+            {(range.start || range.end) && (
+              <button type="button" className="chip" onClick={() => setRange({ start: '', end: '' })}>
+                Clear
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {activeChips && <div className="chips chips--active">{activeChips}</div>}
