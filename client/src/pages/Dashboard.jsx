@@ -6,7 +6,7 @@ import EventGrid from '../components/EventGrid.jsx';
 import PopularCarousel from '../components/PopularCarousel.jsx';
 import RecommendedCarousel from '../components/RecommendedCarousel.jsx';
 import LocationPicker from '../components/LocationPicker.jsx';
-import { ArrowRight, CloseIcon, CrosshairIcon } from '../components/Icons.jsx';
+import { ArrowRight, CloseIcon, CrosshairIcon, CategoryIcon } from '../components/Icons.jsx';
 import useFlags from '../hooks/useFlags.js';
 import usePreferences from '../hooks/usePreferences.js';
 import useSavedEvents, { useSaveHandler } from '../hooks/useSavedEvents.js';
@@ -121,7 +121,9 @@ function Dashboard() {
         <div className="cat-row">
           {CATEGORIES.map((c) => (
             <Link key={c.id} to={`/category/${c.id}`} className="cat-tile">
-              <span className="cat-tile__box" style={{ background: c.color }} />
+              <span className="cat-tile__box" style={{ background: c.color }}>
+                <CategoryIcon id={c.id} width={44} height={44} strokeWidth={1.5} />
+              </span>
               <span className="cat-tile__label">{c.label}</span>
             </Link>
           ))}

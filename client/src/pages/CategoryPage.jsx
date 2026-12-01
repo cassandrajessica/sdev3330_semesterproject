@@ -4,7 +4,7 @@ import Layout from '../components/Layout.jsx';
 import EventGrid from '../components/EventGrid.jsx';
 import PopularCarousel from '../components/PopularCarousel.jsx';
 import LocationPicker from '../components/LocationPicker.jsx';
-import { ArrowLeft, CloseIcon } from '../components/Icons.jsx';
+import { ArrowLeft, CloseIcon, CategoryIcon } from '../components/Icons.jsx';
 import useSavedEvents, { useSaveHandler } from '../hooks/useSavedEvents.js';
 import useUserLocation from '../hooks/useUserLocation.js';
 import { CATEGORIES, findCategory } from '../utils/categories.js';
@@ -40,12 +40,14 @@ function CategoryContent({ category }) {
         <Link to="/dashboard#categories" className="cat-hero__back">
           <ArrowLeft width={18} height={18} /> All categories
         </Link>
+        <CategoryIcon id={category.id} width={44} height={44} strokeWidth={1.5} />
         <h1>{category.label}</h1>
         <p>{category.blurb}</p>
 
         <nav className="cat-switcher" aria-label="Other categories">
           {CATEGORIES.map((c) => (
             <Link key={c.id} to={`/category/${c.id}`} className={`chip ${c.id === category.id ? 'is-active' : ''}`} aria-current={c.id === category.id ? 'page' : undefined}>
+              <CategoryIcon id={c.id} width={16} height={16} />
               {c.label}
             </Link>
           ))}

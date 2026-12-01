@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { BookmarkIcon, ClockIcon, CloseIcon, GridIcon, PanelIcon } from './Icons.jsx';
+import { BookmarkIcon, ClockIcon, CloseIcon, GridIcon, PanelIcon, CategoryIcon } from './Icons.jsx';
 import { formatEventDate } from '../utils/dates.js';
 import { CATEGORIES } from '../utils/categories.js';
 import { savedRowToEvent } from '../utils/events.js';
@@ -121,7 +121,9 @@ function Sidebar({ open, section, onOpen, onClose, user, upcoming, past, loading
             {CATEGORIES.map((c) => (
               <li key={c.id}>
                 <button type="button" onClick={() => onPickCategory(c.id)}>
-                  <span className="drawer-cats__dot" style={{ background: c.color }} />
+                  <span className="drawer-cats__dot" style={{ background: c.color }}>
+                    <CategoryIcon id={c.id} width={16} height={16} />
+                  </span>
                   {c.label}
                 </button>
               </li>

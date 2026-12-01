@@ -8,6 +8,7 @@ import useSavedEvents from '../hooks/useSavedEvents.js';
 import { RADIUS_OPTIONS } from '../hooks/useUserLocation.js';
 import { apiFetch } from '../api.js';
 import { CATEGORIES } from '../utils/categories.js';
+import { CategoryIcon } from '../components/Icons.jsx';
 import './PreferencesPage.css';
 
 // /preferences: where a signed-in user sets their home ZIP code, how far they'll
@@ -105,6 +106,7 @@ function PreferencesForm({ initial, onSaved }) {
             const on = categories.includes(c.id);
             return (
               <button key={c.id} type="button" className={`chip ${on ? 'is-active' : ''}`} onClick={() => toggleCategory(c.id)} aria-pressed={on}>
+                <CategoryIcon id={c.id} width={16} height={16} />
                 {c.label}
               </button>
             );
