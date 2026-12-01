@@ -22,7 +22,7 @@
   font-weight: 400;
   font-size: clamp(2.2rem, 4.4vw, 3.6rem);
   line-height: 1.15;
-  max-width: 11ch;
+  max-width: 24ch; /* wide enough for "Happening In Your City"; it still wraps on narrow screens */
 }
 
 .explore-btn {

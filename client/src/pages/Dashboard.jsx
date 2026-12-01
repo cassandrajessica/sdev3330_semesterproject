@@ -75,7 +75,11 @@ function Dashboard() {
     <Layout saved={saved} onSearch={handleSearch} loc={loc}>
       {/* Hero */}
       <section className="dash-hero">
-        <h1>Discover What&rsquo;s Happening In Your City</h1>
+        <h1>
+          Discover What&rsquo;s
+          <br />
+          Happening In Your City
+        </h1>
         <button type="button" className="explore-btn" onClick={scrollToEvents}>
           Explore
           <span className="explore-btn__arrow"><ArrowRight /></span>
