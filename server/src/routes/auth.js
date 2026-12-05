@@ -7,6 +7,7 @@ import { validateRegistration } from '../utils/validation.js';
 import { createRateLimiter } from '../utils/rateLimit.js';
 import { requestPasswordReset, resetPassword } from '../services/passwordReset.js';
 import { sendPasswordResetEmail } from '../services/email.js';
+import { loginWithPassword } from '../services/login.js';
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -60,49 +61,10 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login
+// The checks, logging and login metrics live in services/login.js.
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required' });
-  }
-
-  try {
-    const result = await pool.query(
-      'SELECT id, email, password_hash FROM users WHERE email = $1',
-      [email.trim().toLowerCase()]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-
-    const user = result.rows[0];
-
-    if (!user.password_hash) {
-      return res.status(401).json({ error: 'This account uses Google sign-in' });
-    }
-
-    const match = await bcrypt.compare(password, user.password_hash);
-    if (!match) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
-
-    const token = jwt.sign(
-      { id: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.json({
-      message: 'Login successful',
-      token,
-      user: { id: user.id, email: user.email },
-    });
-  } catch (err) {
-    console.error('Login error:', err.message);
-    res.status(500).json({ error: 'Something went wrong during login' });
-  }
+  const { status, body } = await loginWithPassword(pool, req.body);
+  res.status(status).json(body);
 });
 
 // POST /api/auth/google
