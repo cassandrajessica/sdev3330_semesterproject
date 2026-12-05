@@ -7,7 +7,7 @@ import { validateRegistration } from '../utils/validation.js';
 import { createRateLimiter } from '../utils/rateLimit.js';
 import { requestPasswordReset, resetPassword } from '../services/passwordReset.js';
 import { sendPasswordResetEmail } from '../services/email.js';
-import { loginWithPassword } from '../services/login.js';
+import { loginWithPassword, loginWithGoogle } from '../services/login.js';
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -68,63 +68,18 @@ router.post('/login', async (req, res) => {
 });
 
 // POST /api/auth/google
+// The checks, logging and Google sign-in metrics live in services/login.js.
 router.post('/google', async (req, res) => {
-  const { credential } = req.body;
-
-  if (!credential) {
-    return res.status(400).json({ error: 'Google credential is required' });
-  }
-
-  try {
+  const verify = async (credential) => {
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
+    return ticket.getPayload();
+  };
 
-    const payload = ticket.getPayload();
-    const { email, sub: googleId, picture: avatarUrl } = payload;
-
-    const existing = await pool.query(
-      'SELECT id, email FROM users WHERE email = $1',
-      [email.toLowerCase()]
-    );
-
-    let user;
-
-    if (existing.rows.length > 0) {
-      const updated = await pool.query(
-        `UPDATE users
-         SET google_id = $1, avatar_url = $2, auth_provider = 'google'
-         WHERE email = $3
-         RETURNING id, email`,
-        [googleId, avatarUrl, email.toLowerCase()]
-      );
-      user = updated.rows[0];
-    } else {
-      const created = await pool.query(
-        `INSERT INTO users (email, google_id, avatar_url, auth_provider)
-         VALUES ($1, $2, $3, 'google')
-         RETURNING id, email`,
-        [email.toLowerCase(), googleId, avatarUrl]
-      );
-      user = created.rows[0];
-    }
-
-    const token = jwt.sign(
-      { id: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.json({
-      message: 'Google sign-in successful',
-      token,
-      user: { id: user.id, email: user.email, avatarUrl },
-    });
-  } catch (err) {
-    console.error('Google auth error:', err.message);
-    res.status(401).json({ error: 'Invalid Google credential' });
-  }
+  const { status, body } = await loginWithGoogle(pool, req.body?.credential, verify);
+  res.status(status).json(body);
 });
 
 // Password reset limits: 5 reset emails and 10 reset attempts per IP address every 15 minutes.

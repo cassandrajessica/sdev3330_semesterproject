@@ -10,6 +10,13 @@ export const metrics = {
   loginFailures: 0,         // user-side problems: missing fields, unknown email, wrong password
   loginErrors: 0,           // server-side problems, like the database being down
   lastLoginDurationMs: null, // timer: how long the most recent login took
+
+  // Google sign-in (HW11)
+  googleLoginAttempts: 0,         // every POST /api/auth/google
+  googleLoginSuccesses: 0,        // credential verified and user found or created
+  googleLoginFailures: 0,         // missing or invalid Google credential
+  googleLoginErrors: 0,           // server-side problems, like the database being down
+  lastGoogleLoginDurationMs: null, // timer: how long the most recent Google sign-in took
 };
 
 // Resets all counters. Only used by tests.
@@ -21,4 +28,9 @@ export function resetMetrics() {
   metrics.loginFailures = 0;
   metrics.loginErrors = 0;
   metrics.lastLoginDurationMs = null;
+  metrics.googleLoginAttempts = 0;
+  metrics.googleLoginSuccesses = 0;
+  metrics.googleLoginFailures = 0;
+  metrics.googleLoginErrors = 0;
+  metrics.lastGoogleLoginDurationMs = null;
 }
